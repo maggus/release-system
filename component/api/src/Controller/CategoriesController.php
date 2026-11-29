@@ -12,6 +12,7 @@ defined('_JEXEC') || die;
 use Akeeba\Component\ARS\Api\Controller\Mixin\AssertApiAccess;
 use Akeeba\Component\ARS\Api\Controller\Mixin\DeleteRecords;
 use Akeeba\Component\ARS\Api\Controller\Mixin\PopulateModelState;
+use Akeeba\Component\ARS\Api\Controller\Mixin\PreserveTags;
 use Joomla\CMS\MVC\Controller\ApiController;
 
 class CategoriesController extends ApiController
@@ -19,6 +20,7 @@ class CategoriesController extends ApiController
 	use PopulateModelState;
 	use AssertApiAccess;
 	use DeleteRecords;
+	use PreserveTags;
 
 	/**
 	 * The content type of the item.
@@ -35,6 +37,11 @@ class CategoriesController extends ApiController
 	 * @since  7.0.0
 	 */
 	protected $default_view = 'categories';
+
+	protected function getTagsTypeAlias(): string
+	{
+		return 'com_ars.category';
+	}
 
 	public function displayList()
 	{

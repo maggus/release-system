@@ -2,6 +2,8 @@
 Akeeba Release System 7.5.3
 ================================================================================
 ~ Joomla 5.4.11+/6.2.1+: grant "Access Web Services" on ARS to API users who are not Super Users [gh-256]
+# [MEDIUM] Bleeding Edge scan removed the tags of the category and of the releases it updated [gh-257]
+# [MEDIUM] JSON API: a PATCH request without tags removed the tags of the category or release [gh-257]
 # [LOW] JSON API refused deleting your own Download ID label, or with category-only delete permission [gh-256]
 # [LOW] Back-end ignored a category's delete Deny when the component allowed deleting [gh-256]
 # [LOW] Publishing and unpublishing ignored a category's Deny when the component allowed it [gh-256]

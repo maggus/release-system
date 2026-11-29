@@ -84,6 +84,19 @@ Accept: application/vnd.api+json
 X-Joomla-Token: {{token}}
 User-Agent: AkeebaReleaseMaker/2.0
 
+### Categories: update one
+# PATCH merges: any column you leave out keeps its current value.
+# Tags are kept too if you leave out "tags". Send a list of tag IDs to replace them, or [] to remove them all.
+PATCH {{host}}/api/index.php/v1/ars/categories/1
+Accept: application/vnd.api+json
+X-Joomla-Token: {{token}}
+User-Agent: AkeebaReleaseMaker/2.0
+Content-Type: application/json
+
+{
+  "description": "<p>Our flagship product.</p>"
+}
+
 
 # =====================================================================================================================
 # RELEASES — /v1/ars/releases
@@ -144,6 +157,7 @@ Content-Type: application/json
 
 ### Releases: update one
 # PATCH merges: any column you leave out keeps its current value.
+# Tags are kept too if you leave out "tags". Send a list of tag IDs to replace them, or [] to remove them all.
 PATCH {{host}}/api/index.php/v1/ars/releases/81
 Accept: application/vnd.api+json
 X-Joomla-Token: {{token}}

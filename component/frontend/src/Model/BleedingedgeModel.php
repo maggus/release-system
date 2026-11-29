@@ -101,6 +101,9 @@ final class BleedingedgeModel extends BaseDatabaseModel
 				// Prevent TableCreateModifyTrait from overwriting our explicit values.
 				$categoryTable->setUpdateCreated(false);
 				$categoryTable->setUpdateModified(false);
+
+				// We do not set any tags. Without this, Joomla would remove the existing ones on save (gh-257).
+				$categoryTable->clearTagsHelper();
 				$categoryTable->save(
 					[
 						'modified'    => Date::getInstance($dirMTime, 'UTC')->toSql($this->getDatabase()),
@@ -1022,6 +1025,9 @@ final class BleedingedgeModel extends BaseDatabaseModel
 		// Do not update the created and modified date/time stamps.
 		$releaseTable->setUpdateCreated(false);
 		$releaseTable->setUpdateModified(false);
+
+		// We do not set any tags. Without this, Joomla would remove the existing ones on save (gh-257).
+		$releaseTable->clearTagsHelper();
 
 		// Regenerate release notes from the CHANGELOG file, if present and enabled.
 		$notes    = $this->extractChangelog($category, $version);
