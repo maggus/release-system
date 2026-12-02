@@ -58,6 +58,10 @@ filter means adding it to the mapper *and* to the Administrator list model. Sort
 `list_direction`) is validated by Joomla against the model's `filter_fields`, so a new sortable column has to be
 declared there too. Document anything you add in `assets/http/api.http`.
 
+`v1/ars/statistics` is the exception: a read-only, non-CRUD route, registered with `addRoutes` in the plugin and
+served by an overridden `StatisticsController::displayItem()`. Its data comes from the Administrator
+`ControlpanelModel::getApiStatistics()` and the pure `Helper\DownloadStatistics`. Do not turn it into a CRUD route.
+
 ## Conventions
 
 - `defined('_JEXEC') || die;` guard in every PHP file — no exceptions.

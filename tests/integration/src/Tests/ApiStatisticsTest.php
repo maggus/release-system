@@ -95,7 +95,9 @@ class ApiStatisticsTest extends AbstractE2ETestCase
 
 	public function testDefaultRangeIsTheLastSevenDaysEndingToday(): void
 	{
+		$before   = gmdate('Y-m-d');
 		$response = $this->api('GET', 'v1/ars/statistics');
+		$after    = gmdate('Y-m-d');
 
 		$this->assertStatus(200, $response);
 
@@ -104,7 +106,8 @@ class ApiStatisticsTest extends AbstractE2ETestCase
 		$this->assertSame('statistics', $data['type']);
 		$this->assertSame('current', $data['id']);
 		$this->assertCount(7, $data['attributes']['daily']);
-		$this->assertSame(gmdate('Y-m-d'), $data['attributes']['daily'][6]['date']);
+		// Either date is right: the request may straddle UTC midnight.
+		$this->assertContains($data['attributes']['daily'][6]['date'], [$before, $after]);
 	}
 
 	/**
@@ -116,13 +119,18 @@ class ApiStatisticsTest extends AbstractE2ETestCase
 			'impossible date'  => ['from=2020-02-30'],
 			'from after to'    => ['from=2020-03-03&to=2020-03-01'],
 			'range too long'   => ['from=2018-01-01&to=2020-01-03'],
+			'array parameter'  => ['from[]=x'],
 		];
 	}
 
 	#[DataProvider('badParameterProvider')]
 	public function testBadParametersAre400(string $query): void
 	{
-		$this->assertStatus(400, $this->api('GET', 'v1/ars/statistics?' . $query));
+		$response = $this->api('GET', 'v1/ars/statistics?' . $query);
+
+		$this->assertStatus(400, $response);
+		// The error is translated: the controller loads com_ars's admin language first.
+		$this->assertStringNotContainsString('COM_ARS_STATISTICS_ERR_', $response->body);
 	}
 
 	public function testNoLogFieldsInTheAnswer(): void
