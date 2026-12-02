@@ -87,7 +87,7 @@ class StatisticsController extends ApiController
 
 		if (!$model instanceof ControlpanelModel)
 		{
-			throw new \RuntimeException(Text::_('JLIB_APPLICATION_ERROR_MODEL_CREATE'));
+			throw new \RuntimeException(Text::sprintf('JLIB_APPLICATION_ERROR_MODEL_CREATE', 'Controlpanel'));
 		}
 
 		/** @var JsonapiView $view */

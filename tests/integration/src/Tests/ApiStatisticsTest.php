@@ -64,7 +64,11 @@ class ApiStatisticsTest extends AbstractE2ETestCase
 
 	public function testRecentWindowsCountTheLastDayAndTheSameDayLastWeek(): void
 	{
-		$before = $this->api('GET', 'v1/ars/statistics')->json()['data']['attributes']['recent'];
+		$beforeResponse = $this->api('GET', 'v1/ars/statistics');
+
+		$this->assertStatus(200, $beforeResponse);
+
+		$before = $beforeResponse->json()['data']['attributes']['recent'];
 
 		$now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
@@ -73,7 +77,11 @@ class ApiStatisticsTest extends AbstractE2ETestCase
 		$this->logRow($now->modify('-7 days -1 hour')->format('Y-m-d H:i:s'), 1);
 		$this->logRow($now->modify('-2 hours')->format('Y-m-d H:i:s'), 0);
 
-		$after = $this->api('GET', 'v1/ars/statistics')->json()['data']['attributes']['recent'];
+		$afterResponse = $this->api('GET', 'v1/ars/statistics');
+
+		$this->assertStatus(200, $afterResponse);
+
+		$after = $afterResponse->json()['data']['attributes']['recent'];
 
 		$this->assertSame($before['last24Hours']['downloads'] + 1, $after['last24Hours']['downloads']);
 		$this->assertSame($before['last24Hours']['refused'] + 1, $after['last24Hours']['refused']);
@@ -130,7 +138,12 @@ class ApiStatisticsTest extends AbstractE2ETestCase
 
 	public function testCategoriesStillRoute(): void
 	{
-		$this->assertStatus(200, $this->api('GET', 'v1/ars/categories'));
+		$categoryId = static::$fixtures->categoryId('restricted');
+
+		foreach (['v1/ars', 'v1/ars/categories', 'v1/ars/categories/' . $categoryId, 'v1/ars/' . $categoryId] as $path)
+		{
+			$this->assertStatus(200, $this->api('GET', $path), $path);
+		}
 	}
 
 	private function logRow(string $accessedOn, int $authorized): void

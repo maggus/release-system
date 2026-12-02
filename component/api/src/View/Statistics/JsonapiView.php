@@ -20,6 +20,12 @@ use Joomla\CMS\MVC\View\JsonApiView as BaseJsonApiView;
  */
 class JsonapiView extends BaseJsonApiView
 {
+	/**
+	 * The fields to render for single item display tasks.
+	 *
+	 * @var    array
+	 * @since  7.5.3
+	 */
 	protected $fieldsToRenderItem = [
 		'generated',
 		'range',

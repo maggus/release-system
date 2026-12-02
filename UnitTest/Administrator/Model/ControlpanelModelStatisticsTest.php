@@ -97,7 +97,25 @@ class ControlpanelModelStatisticsTest extends TestCase
 		$sql   = $this->sql($query);
 
 		$this->assertStringNotContainsString(' BETWEEN ', $sql);
-		$this->assertStringContainsString('< :', $sql);
+
+		// Each comparison, exactly: start inclusive (>=), end exclusive (<), against its own placeholder.
+		foreach (
+			[
+				'dayStart'  => ['>=', '2026-12-01 10:15:00'],
+				'dayEnd'    => ['<', '2026-12-02 10:15:00'],
+				'weekStart' => ['>=', '2026-11-24 10:15:00'],
+				'weekEnd'   => ['<', '2026-11-25 10:15:00'],
+				'scanStart' => ['>=', '2026-11-24 10:15:00'],
+				'scanEnd'   => ['<', '2026-12-02 10:15:00'],
+			] as $name => [$operator, $value]
+		)
+		{
+			$this->assertStringContainsString('`accessed_on` ' . $operator . ' :' . $name, $sql, $name);
+			$this->assertStringNotContainsString('`accessed_on` <= :' . $name, $sql, $name);
+			$this->assertStringNotContainsString('`accessed_on` > :' . $name, $sql, $name);
+			$this->assertSame($value, $query->bindValues[':' . $name], $name);
+		}
+
 		$this->assertSame(
 			[
 				'2026-11-24 10:15:00', // Same time last week, from (now - 8 days)
