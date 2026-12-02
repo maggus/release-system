@@ -11,11 +11,13 @@ defined('_JEXEC') or die;
 
 use Akeeba\Component\ARS\Administrator\Helper\ComponentParams;
 use Akeeba\Component\ARS\Administrator\Helper\DbQuery;
+use Akeeba\Component\ARS\Administrator\Helper\DownloadStatistics;
 use DateInterval;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Uri\Uri;
+use Joomla\Database\ParameterType;
 
 #[\AllowDynamicProperties]
 class ControlpanelModel extends BaseDatabaseModel
@@ -182,5 +184,110 @@ class ControlpanelModel extends BaseDatabaseModel
 		}
 
 		return $ret;
+	}
+
+	/**
+	 * The download statistics behind the `v1/ars/statistics` Web Services endpoint.
+	 *
+	 * Days are UTC calendar days; `downloads` are authorised log rows, `refused` the unauthorised ones. Every interval
+	 * is half-open, `[start, end)`. Nothing but counts leaves this method.
+	 *
+	 * @param   \DateTimeImmutable  $now   The current time (UTC).
+	 * @param   string              $from  First day of the daily series, `Y-m-d`.
+	 * @param   string              $to    Last day of the daily series, `Y-m-d`.
+	 *
+	 * @return  array
+	 * @since   7.5.3
+	 */
+	public function getApiStatistics(\DateTimeImmutable $now, string $from, string $to): array
+	{
+		$utc    = new \DateTimeZone('UTC');
+		$now    = $now->setTimezone($utc);
+		$sqlFmt = 'Y-m-d H:i:s';
+		$isoFmt = 'Y-m-d\TH:i:sP';
+		$db     = $this->getDatabase();
+
+		// Daily series: [from 00:00:00, (to + 1 day) 00:00:00)
+		$dayFrom   = (new \DateTimeImmutable($from, $utc))->format('Y-m-d') . ' 00:00:00';
+		$dayToNext = (new \DateTimeImmutable($to, $utc))->add(new DateInterval('P1D'))->format('Y-m-d') . ' 00:00:00';
+		$dayExpr   = 'CAST(' . $db->qn('accessed_on') . ' AS DATE)';
+
+		$query = DbQuery::create($db)
+			->select([
+				$dayExpr . ' AS ' . $db->qn('day'),
+				$db->qn('authorized'),
+				'COUNT(*) AS ' . $db->qn('total'),
+			])
+			->from($db->qn('#__ars_log'))
+			->where($db->qn('accessed_on') . ' >= :from')
+			->where($db->qn('accessed_on') . ' < :toNext')
+			->group([$dayExpr, $db->qn('authorized')])
+			->bind(':from', $dayFrom, ParameterType::STRING)
+			->bind(':toNext', $dayToNext, ParameterType::STRING);
+
+		$rows = [];
+
+		foreach ($db->setQuery($query)->loadAssocList() ?: [] as $row)
+		{
+			$rows[] = [
+				'day'        => substr((string) $row['day'], 0, 10),
+				'authorized' => ((int) $row['authorized']) === 1 ? 1 : 0,
+				'total'      => (int) $row['total'],
+			];
+		}
+
+		// Rolling windows, both inside [now - 8 days, now), counted in one query.
+		$windows = DownloadStatistics::windows($now);
+		$bounds  = [
+			':dayStart'  => $windows['last24Hours'][0]->format($sqlFmt),
+			':dayEnd'    => $windows['last24Hours'][1]->format($sqlFmt),
+			':weekStart' => $windows['sameTimeLastWeek'][0]->format($sqlFmt),
+			':weekEnd'   => $windows['sameTimeLastWeek'][1]->format($sqlFmt),
+		];
+		$col     = $db->qn('accessed_on');
+
+		$windowQuery = DbQuery::create($db)
+			->select([
+				$db->qn('authorized'),
+				'SUM(CASE WHEN ' . $col . ' >= :dayStart AND ' . $col . ' < :dayEnd THEN 1 ELSE 0 END) AS ' . $db->qn('last24'),
+				'SUM(CASE WHEN ' . $col . ' >= :weekStart AND ' . $col . ' < :weekEnd THEN 1 ELSE 0 END) AS ' . $db->qn('lastweek'),
+			])
+			->from($db->qn('#__ars_log'))
+			->where($col . ' >= :scanStart')
+			->where($col . ' < :scanEnd')
+			->group($db->qn('authorized'))
+			->bind(':dayStart', $bounds[':dayStart'], ParameterType::STRING)
+			->bind(':dayEnd', $bounds[':dayEnd'], ParameterType::STRING)
+			->bind(':weekStart', $bounds[':weekStart'], ParameterType::STRING)
+			->bind(':weekEnd', $bounds[':weekEnd'], ParameterType::STRING)
+			->bind(':scanStart', $bounds[':weekStart'], ParameterType::STRING)
+			->bind(':scanEnd', $bounds[':dayEnd'], ParameterType::STRING);
+
+		$counts = ['last24' => [0, 0], 'lastweek' => [0, 0]];
+
+		foreach ($db->setQuery($windowQuery)->loadAssocList() ?: [] as $row)
+		{
+			$index = ((int) $row['authorized']) === 1 ? 0 : 1;
+
+			$counts['last24'][$index]   += (int) $row['last24'];
+			$counts['lastweek'][$index] += (int) $row['lastweek'];
+		}
+
+		$window = static fn(string $name, string $key): array => [
+			'from'      => $windows[$name][0]->format($isoFmt),
+			'to'        => $windows[$name][1]->format($isoFmt),
+			'downloads' => $counts[$key][0],
+			'refused'   => $counts[$key][1],
+		];
+
+		return [
+			'generated' => $now->format($isoFmt),
+			'range'     => ['from' => $from, 'to' => $to],
+			'daily'     => DownloadStatistics::daily($from, $to, $rows),
+			'recent'    => [
+				'last24Hours'      => $window('last24Hours', 'last24'),
+				'sameTimeLastWeek' => $window('sameTimeLastWeek', 'lastweek'),
+			],
+		];
 	}
 }

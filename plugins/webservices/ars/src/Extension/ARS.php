@@ -13,6 +13,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Router\ApiRouter;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Router\Route;
 
 /**
  * Web Services adapter for Akeeba Release System (com_ars).
@@ -90,6 +91,13 @@ class ARS extends CMSPlugin implements SubscriberInterface
 			'updatestreams',
 			['component' => 'com_ars']
 		);
+
+		// Read only: daily download counts, and the last 24 hours against the same time a week earlier.
+		$router->addRoutes([
+			new Route(
+				['GET'], 'v1/ars/statistics', 'statistics.displayItem', [], ['component' => 'com_ars', 'public' => false]
+			),
+		]);
 	}
 
 	/**

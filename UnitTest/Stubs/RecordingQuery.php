@@ -47,11 +47,22 @@ class RecordingQuery implements QueryInterface
 	/** @var string[] Every table passed to from() */
 	public $fromCalls = [];
 
+	/** @var string[] Every expression passed to select() */
+	public $selectCalls = [];
+
+	/** @var string[] Every expression passed to group() */
+	public $groupCalls = [];
+
 	/** @var array<int,array{0:string,1:mixed}> Join type and clause passed to any join method */
 	public $joinCalls = [];
 
 	public function select($columns)
 	{
+		foreach ((array) $columns as $single)
+		{
+			$this->selectCalls[] = (string) $single;
+		}
+
 		return $this;
 	}
 
@@ -94,6 +105,11 @@ class RecordingQuery implements QueryInterface
 
 	public function group($columns)
 	{
+		foreach ((array) $columns as $single)
+		{
+			$this->groupCalls[] = (string) $single;
+		}
+
 		return $this;
 	}
 

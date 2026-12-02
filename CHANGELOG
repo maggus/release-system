@@ -1,6 +1,7 @@
 <?php die(); ?>
 Akeeba Release System 7.5.3
 ================================================================================
++ JSON API: daily download statistics, and the last 24 hours compared with the same time a week earlier
 ~ Joomla 5.4.11+/6.2.1+: grant "Access Web Services" on ARS to API users who are not Super Users [gh-256]
 # [MEDIUM] Bleeding Edge scan removed the tags of the category and of the releases it updated [gh-257]
 # [MEDIUM] JSON API: a PATCH request without tags removed the tags of the category or release [gh-257]

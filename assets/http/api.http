@@ -604,6 +604,31 @@ User-Agent: AkeebaReleaseMaker/2.0
 
 
 # =====================================================================================================================
+# STATISTICS — /v1/ars/statistics
+# =====================================================================================================================
+#
+# Read only. Daily download counts (`downloads` = served, `refused` = refused by access control), plus the last 24 hours
+# against the same 24 hours a week earlier. Days are UTC calendar days and every day in the range is present, with
+# zeros when nothing was downloaded. Requires "Manage" (`core.manage`) on `com_ars`. No log row field (user, IP,
+# referrer, item) is ever returned.
+#
+# Optional filters: from, to (YYYY-MM-DD; default: the last 7 days, ending today). At most 731 days, both ends included.
+# A malformed date, a start after the end, or a longer range answers HTTP 400.
+
+### Statistics: downloads, last 7 days
+GET {{host}}/api/index.php/v1/ars/statistics
+Accept: application/vnd.api+json
+X-Joomla-Token: {{token}}
+User-Agent: AkeebaReleaseMaker/2.0
+
+### Statistics: downloads over a date range
+GET {{host}}/api/index.php/v1/ars/statistics?from=2026-01-01&to=2026-01-31
+Accept: application/vnd.api+json
+X-Joomla-Token: {{token}}
+User-Agent: AkeebaReleaseMaker/2.0
+
+
+# =====================================================================================================================
 # RECIPES
 # =====================================================================================================================
 #

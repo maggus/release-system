@@ -113,6 +113,7 @@ class ApiAuthorisationTest extends AbstractE2ETestCase
 			'autodescriptions list'  => ['v1/ars/autodescriptions'],
 			'environments list'      => ['v1/ars/environments'],
 			'updatestreams list'     => ['v1/ars/updatestreams'],
+			'download statistics'    => ['v1/ars/statistics'],
 			'single category'        => ['v1/ars/categories/' . $fixtures->categoryId('restricted')],
 			'single release'         => ['v1/ars/releases/' . $fixtures->releaseId('restrictedStable')],
 			'single item'            => ['v1/ars/items/' . $fixtures->itemId('restrictedFile')],
