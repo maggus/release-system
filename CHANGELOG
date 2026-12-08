@@ -8,6 +8,7 @@ Akeeba Release System 7.5.3
 # [LOW] JSON API refused deleting your own Download ID label, or with category-only delete permission [gh-256]
 # [LOW] Back-end ignored a category's delete Deny when the component allowed deleting [gh-256]
 # [LOW] Publishing and unpublishing ignored a category's Deny when the component allowed it [gh-256]
+# [LOW] Joomla 6: a failed batch process on Items or Releases showed an error page reading only "0"
 
 Akeeba Release System 7.5.2
 ================================================================================

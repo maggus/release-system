@@ -170,7 +170,7 @@ class ReleaseModel extends AdminModel
 		{
 			if (version_compare(JVERSION, '5.999.999', 'ge'))
 			{
-				throw new $e;
+				throw $e;
 			}
 
 			/** @noinspection PhpDeprecationInspection */

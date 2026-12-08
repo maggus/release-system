@@ -13,6 +13,7 @@ use Akeeba\Component\ARS\Administrator\Mixin\ControllerEvents;
 use Akeeba\Component\ARS\Administrator\Model\ItemsModel;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\Router\Route;
 
@@ -32,7 +33,21 @@ class ItemController extends FormController
 		// Preset the redirect
 		$this->setRedirect(Route::_('index.php?option=com_ars&view=items' . $this->getRedirectToListAppend(), false));
 
-		return parent::batch($model);
+		/**
+		 * On Joomla 6 the model throws instead of calling setError(), but FormController::batch() only
+		 * looks at getError(). Report the failure on the list view, the way Joomla 5 does, instead of
+		 * letting it escape to the error page.
+		 */
+		try
+		{
+			return parent::batch($model);
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_BATCH_FAILED', $e->getMessage()), 'warning');
+
+			return false;
+		}
 	}
 
 	protected function allowAdd($data = [])
